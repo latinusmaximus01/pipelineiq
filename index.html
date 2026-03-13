@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PipelineIQ">
+<meta name="theme-color" content="#38bdf8">
+<meta name="description" content="A smart, beautiful CRM for freelancers and small teams. Track leads, deals, contacts and revenue in one place.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icon-144.png">
+<link rel="apple-touch-icon" sizes="128x128" href="icon-128.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="PipelineIQ">
+<meta name="application-name" content="PipelineIQ">
+<title>PipelineIQ — Smart CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080b12;
+  --bg2:      #0d1117;
+  --surface:  #111827;
+  --surface2: #1a2234;
+  --surface3: #1f2b3e;
+  --border:   #1e2d42;
+  --border2:  #253348;
+  --text:     #e8edf5;
+  --muted:    #8b9ab5;
+  --dim:      #4a5670;
+  --blue:     #38bdf8;
+  --green:    #34d399;
+  --yellow:   #fbbf24;
+  --coral:    #f87171;
+  --purple:   #a78bfa;
+  --orange:   #fb923c;
+  --r:        14px;
+  --r-sm:     9px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.18;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; display: flex; height: 100vh; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+  overflow-y: auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 0 16px rgba(56,189,248,0.3);
+  flex-shrink: 0;
+}
+
+.logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+.logo-text span { color: var(--blue); }
+
+.nav-section { padding: 0 10px; margin-bottom: 6px; }
+.nav-label {
+  font-size: 10px; font-weight: 500; color: var(--dim);
+  text-transform: uppercase; letter-spacing: 1.2px;
+  padding: 6px 8px 4px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 500; color: var(--muted);
+  cursor: pointer; transition: all 0.15s; margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--surface); color: var(--text); }
+.nav-item.active { background: var(--surface2); color: var(--blue); }
+.nav-item .icon { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--blue);
+  color: var(--bg); font-size: 10px; font-weight: 600;
+  padding: 1px 6px; border-radius: 8px; min-width: 18px; text-align: center;
+}
+
+.sidebar-footer {
+  margin-top: auto; padding: 16px 18px 0;
+  border-top: 1px solid var(--border);
+}
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: var(--r-sm);
+  background: var(--surface); cursor: pointer;
+  transition: background 0.15s;
+}
+.user-card:hover { background: var(--surface2); }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: var(--bg); flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 12px; font-weight: 600; }
+.user-role { font-size: 10px; color: var(--muted); }
+
+/* ── MAIN ── */
+.main {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column;
+}
+
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 24px; border-bottom: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0; flex-wrap: wrap;
+}
+
+.page-title { font-size: 16px; font-weight: 600; flex: 1; min-width: 120px; }
+
+.search-wrap {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--r-sm); padding: 7px 12px; width: 220px;
+}
+.search-wrap input {
+  background: none; border: none; outline: none;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text);
+  width: 100%;
+}
+.search-wrap input::placeholder { color: var(--dim); }
+.search-icon { color: var(--dim); font-size: 13px; flex-shrink: 0; }
+
+.btn {
+  padding: 8px 16px; border-radius: var(--r-sm); border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--blue); color: var(--bg); }
+.btn-primary:hover { background: #60cbfc; box-shadow: 0 4px 14px rgba(56,189,248,0.35); }
+.btn-ghost { background: var(--surface); color: var(--muted); border: 1px solid var(--border2); }
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+.btn-danger { background: rgba(248,113,113,0.15); color: var(--coral); border: 1px solid rgba(248,113,113,0.3); }
+.btn-danger:hover { background: rgba(248,113,113,0.25); }
+
+/* ── CONTENT ── */
+.content { padding: 24px; flex: 1; }
+
+/* ── STAT CARDS ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px; margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+}
+.stat-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.stat-card.blue::before  { background: var(--blue); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.yellow::before{ background: var(--yellow); }
+.stat-card.coral::before { background: var(--coral); }
+.stat-card.purple::before{ background: var(--purple); }
+
+.stat-label { font-size: 11px; font-weight: 500; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+.stat-value { font-family: 'DM Mono', monospace; font-size: 26px; font-weight: 500;
+  color: var(--text); line-height: 1; margin-bottom: 6px; }
+.stat-change { font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.stat-change.up   { color: var(--green); }
+.stat-change.down { color: var(--coral); }
+.stat-icon { position: absolute; right: 16px; top: 16px; font-size: 20px; opacity: 0.25; }
+
+/* ── PIPELINE ── */
+.pipeline-wrap { overflow-x: auto; padding-bottom: 8px; }
+.pipeline {
+  display: flex; gap: 14px; min-width: max-content;
+}
+
+.stage-col {
+  width: 240px; flex-shrink: 0;
+}
+.stage-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-bottom: none; margin-bottom: 0;
+}
+.stage-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.stage-name { font-size: 12px; font-weight: 600; flex: 1; }
+.stage-count {
+  font-size: 10px; font-weight: 600; background: var(--surface3);
+  color: var(--muted); padding: 2px 7px; border-radius: 8px;
+}
+.stage-total { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+.stage-body {
+  background: var(--surface);
+  border: 1px solid var(--border); border-top: none;
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  padding: 10px; min-height: 200px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.deal-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 12px;
+  cursor: pointer; transition: all 0.15s;
+  animation: slideIn 0.25s ease;
+}
+.deal-card:hover { border-color: var(--border2); background: var(--surface3); transform: translateY(-1px); }
+
+.deal-company { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.deal-name { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.deal-footer { display: flex; align-items: center; justify-content: space-between; }
+.deal-value { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--green); font-weight: 500; }
+.deal-prob { font-size: 10px; color: var(--dim); }
+.deal-avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  font-size: 9px; font-weight: 600; color: var(--bg);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.deal-tags { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+.deal-tag {
+  font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+.add-deal-btn {
+  background: none; border: 1px dashed var(--border2);
+  border-radius: var(--r-sm); padding: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--dim);
+  cursor: pointer; transition: all 0.15s; width: 100%; text-align: center;
+  margin-top: 4px;
+}
+.add-deal-btn:hover { border-color: var(--blue); color: var(--blue); background: rgba(56,189,248,0.05); }
+
+/* ── CONTACTS TABLE ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  text-align: left; padding: 10px 14px;
+  font-size: 11px; font-weight: 500; color: var(--dim);
+  text-transform: uppercase; letter-spacing: 0.8px;
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s; cursor: pointer;
+}
+tbody tr:hover { background: var(--surface2); }
+tbody td { padding: 11px 14px; font-size: 13px; }
+.contact-name-cell { display: flex; align-items: center; gap: 10px; }
+.contact-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  font-size: 11px; font-weight: 600; color: var(--bg);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.contact-name { font-weight: 500; }
+.contact-email { font-size: 11px; color: var(--muted); }
+
+.status-badge {
+  font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 10px;
+  text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;
+}
+.status-lead     { background: rgba(251,191,36,0.12);  color: var(--yellow); }
+.status-prospect { background: rgba(56,189,248,0.12);  color: var(--blue); }
+.status-customer { background: rgba(52,211,153,0.12);  color: var(--green); }
+.status-churned  { background: rgba(248,113,113,0.12); color: var(--coral); }
+
+/* ── ACTIVITY FEED ── */
+.activity-feed { display: flex; flex-direction: column; gap: 1px; }
+.activity-item {
+  display: flex; gap: 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  animation: slideIn 0.25s ease;
+}
+.activity-dot-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0;
+  padding-top: 4px;
+}
+.activity-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.activity-line { width: 1px; flex: 1; background: var(--border); min-height: 20px; }
+.activity-content { flex: 1; }
+.activity-text { font-size: 13px; line-height: 1.5; }
+.activity-text strong { color: var(--text); }
+.activity-time { font-size: 11px; color: var(--dim); margin-top: 3px; font-family: 'DM Mono', monospace; }
+
+/* ── SECTIONS & TABS ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+}
+.section-title { font-size: 14px; font-weight: 600; }
+
+.tabs { display: flex; gap: 2px; background: var(--surface); border-radius: var(--r-sm);
+  padding: 3px; border: 1px solid var(--border); }
+.tab {
+  padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  color: var(--muted); cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.tab.active { background: var(--surface2); color: var(--text); }
+.tab:hover:not(.active) { color: var(--text); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 24px; width: 100%; max-width: 480px;
+  max-height: 90vh; overflow-y: auto;
+  transform: translateY(12px); transition: transform 0.2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title {
+  font-size: 16px; font-weight: 600; margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-close { background: none; border: none; color: var(--muted); font-size: 20px;
+  cursor: pointer; line-height: 1; padding: 0; }
+.modal-close:hover { color: var(--text); }
+
+.form-grid { display: grid; gap: 14px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+.form-input, .form-select {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--r-sm); padding: 9px 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text);
+  outline: none; transition: border-color 0.15s; width: 100%;
+}
+.form-input:focus, .form-select:focus { border-color: var(--blue); }
+.form-input::placeholder { color: var(--dim); }
+.form-select option { background: var(--surface2); }
+
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── GRID LAYOUTS ── */
+.two-col { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px; margin-bottom: 20px;
+}
+.card:last-child { margin-bottom: 0; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface2); border: 1px solid var(--green);
+  border-radius: var(--r); padding: 12px 18px;
+  font-size: 13px; font-weight: 500; color: var(--text);
+  z-index: 9999; transform: translateY(80px); opacity: 0;
+  transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── REVENUE MINI CHART ── */
+.mini-bars { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+.mini-bar {
+  flex: 1; background: var(--surface3); border-radius: 3px 3px 0 0;
+  transition: background 0.2s; cursor: pointer; min-width: 8px;
+}
+.mini-bar:hover { background: var(--blue); }
+.mini-bar.active { background: var(--blue); }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 32px; color: var(--dim); }
+.empty .e-icon { font-size: 28px; margin-bottom: 8px; }
+.empty .e-text { font-size: 13px; }
+
+/* ── ANIMATIONS ── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ── MOBILE NAV ── */
+@media (max-width: 680px) {
+  .sidebar { display: none; }
+  .mobile-nav {
+    display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg2); border-top: 1px solid var(--border);
+    z-index: 100; padding: 8px 0 12px;
+  }
+  .mobile-nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; font-size: 9px; color: var(--dim); cursor: pointer;
+    font-weight: 500; padding: 4px;
+  }
+  .mobile-nav-item.active { color: var(--blue); }
+  .mobile-nav-item .icon { font-size: 18px; }
+  .content { padding: 16px; padding-bottom: 80px; }
+  .topbar { padding: 12px 16px; }
+  .two-col { grid-template-columns: 1fr; }
+}
+@media (min-width: 681px) { .mobile-nav { display: none; } }
+
+.progress-bar-wrap { background: var(--surface3); border-radius: 4px; height: 5px; overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+.tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+
+/* ── CARD ACTIONS ── */
+.card-actions {
+  position: absolute; top: 8px; right: 8px;
+  display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s;
+  z-index: 10;
+}
+.deal-card:hover .card-actions { opacity: 1; }
+.card-action-btn {
+  background: var(--surface3); border: 1px solid var(--border2);
+  border-radius: 6px; width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; cursor: pointer; transition: all 0.15s; line-height: 1;
+}
+.card-action-btn:hover { background: var(--surface2); border-color: var(--blue); }
+.card-action-btn.delete-btn:hover { border-color: var(--coral); background: rgba(248,113,113,0.1); }
+
+/* ── CONTACT ROW ACTIONS ── */
+.contact-row-actions {
+  display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s;
+}
+tbody tr:hover .contact-row-actions { opacity: 1; }
+.row-action-btn {
+  background: var(--surface3); border: 1px solid var(--border2);
+  border-radius: 5px; width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; cursor: pointer; transition: all 0.15s; line-height: 1;
+}
+.row-action-btn:hover { background: var(--surface2); border-color: var(--blue); }
+.row-action-btn.delete-btn:hover { border-color: var(--coral); background: rgba(248,113,113,0.1); }
+
+/* ── CONFIRM MODAL ── */
+.confirm-modal {
+  background: var(--surface); border: 1px solid var(--coral);
+  border-radius: var(--r); padding: 24px; width: 100%; max-width: 360px;
+  transform: translateY(12px); transition: transform 0.2s;
+}
+.modal-overlay.open .confirm-modal { transform: translateY(0); }
+.confirm-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.confirm-body  { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+
+
+/* ── CUSTOMER SECTION ── */
+.customers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px; margin-top: 4px;
+}
+.customer-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: all 0.15s;
+}
+.customer-card:hover { border-color: var(--green); transform: translateY(-1px); }
+.customer-card-info { flex: 1; min-width: 0; }
+.customer-card-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.customer-card-company { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.customer-card-value { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--green); margin-top: 4px; }
+
+
+/* ── STAT DETAIL DRAWER ── */
+.stat-drawer-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.stat-drawer-overlay.open { opacity: 1; pointer-events: all; }
+.stat-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 95vw;
+  background: var(--bg2); border-left: 1px solid var(--border2);
+  z-index: 201; transform: translateX(100%); transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.stat-drawer-overlay.open .stat-drawer { transform: translateX(0); }
+.stat-drawer-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 20px 22px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.stat-drawer-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.stat-drawer-title { font-size: 15px; font-weight: 600; flex: 1; }
+.stat-drawer-value { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; }
+.stat-drawer-close {
+  width: 28px; height: 28px; border-radius: 7px; background: var(--surface2);
+  border: 1px solid var(--border2); cursor: pointer; display: flex;
+  align-items: center; justify-content: center; font-size: 16px; color: var(--muted);
+  transition: all 0.15s; flex-shrink: 0;
+}
+.stat-drawer-close:hover { background: var(--surface3); color: var(--text); }
+.stat-drawer-body { flex: 1; overflow-y: auto; padding: 20px 22px; }
+.drawer-section { margin-bottom: 22px; }
+.drawer-section-title {
+  font-size: 10px; font-weight: 600; color: var(--dim);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+}
+.drawer-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.drawer-row:last-child { border-bottom: none; }
+.drawer-row-main { flex: 1; min-width: 0; }
+.drawer-row-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-row-sub  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.drawer-row-val  { font-family: 'DM Mono', monospace; font-size: 13px; text-align: right; flex-shrink: 0; }
+.drawer-big-stat { text-align: center; padding: 20px 0; }
+.drawer-big-num  { font-family: 'DM Mono', monospace; font-size: 42px; font-weight: 500; line-height: 1; }
+.drawer-big-label{ font-size: 12px; color: var(--muted); margin-top: 6px; }
+.stat-card { cursor: pointer; }
+.stat-card:hover { border-color: var(--border2) !important; }
+.stat-card .stat-hint {
+  font-size: 10px; color: var(--dim); margin-top: 6px; opacity: 0;
+  transition: opacity 0.15s;
+}
+.stat-card:hover .stat-hint { opacity: 1; }
+
+
+/* ── TASKS ── */
+.task-item {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:12px 0; border-bottom:1px solid var(--border);
+}
+.task-item:last-child { border-bottom:none; }
+.task-check {
+  width:18px; height:18px; border-radius:5px; border:2px solid var(--border2);
+  flex-shrink:0; cursor:pointer; transition:all 0.15s; margin-top:1px;
+  display:flex; align-items:center; justify-content:center;
+}
+.task-check.done { background:var(--green); border-color:var(--green); color:#fff; font-size:11px; }
+.task-check:hover { border-color:var(--green); }
+.task-main { flex:1; min-width:0; }
+.task-title { font-size:13px; font-weight:500; }
+.task-title.done { text-decoration:line-through; color:var(--dim); }
+.task-meta { font-size:11px; color:var(--muted); margin-top:3px; display:flex; gap:8px; flex-wrap:wrap; }
+.task-actions { display:flex; gap:4px; opacity:0; transition:opacity 0.15s; }
+.task-item:hover .task-actions { opacity:1; }
+.priority-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.priority-high { background:#f87171; }
+.priority-medium { background:#fbbf24; }
+.priority-low { background:#38bdf8; }
+.overdue { color:var(--coral) !important; font-weight:600; }
+
+/* ── FORECAST ── */
+.forecast-bar-wrap { height:10px; background:var(--surface2); border-radius:6px; overflow:hidden; margin-top:5px; }
+.forecast-bar-fill { height:100%; border-radius:6px; transition:width 0.5s ease; }
+.forecast-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r); padding:16px 18px; }
+.export-btn { margin-left:auto; }
+
+
+/* ── INTERACTION LOG MODAL ── */
+.interaction-type-btn {
+  flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--muted); cursor: pointer; font-size: 12px;
+  font-family: 'DM Sans', sans-serif; transition: all 0.15s; text-align: center;
+}
+.interaction-type-btn.active, .interaction-type-btn:hover {
+  border-color: var(--blue); background: rgba(56,189,248,0.1); color: var(--blue);
+}
+.interaction-log-item {
+  display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+}
+.interaction-log-item:last-child { border-bottom: none; }
+.interaction-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+/* ── LIGHT MODE ── */
+body.light-mode {
+  --bg: #f8fafc; --bg2: #ffffff; --surface: #f1f5f9; --surface2: #e2e8f0;
+  --surface3: #cbd5e1; --border: #e2e8f0; --border2: #cbd5e1;
+  --text: #0f172a; --muted: #475569; --dim: #94a3b8;
+}
+.theme-toggle { cursor: pointer; font-size: 16px; padding: 4px 8px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border2); }
+/* ── IMPORT CSV ── */
+#csvImportInput { display: none; }
+
+</style>
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PipelineIQ">
+  <meta property="og:title" content="PipelineIQ — Smart CRM">
+  <meta property="og:description" content="Track leads, deals, contacts and revenue. Free, open-source CRM that runs in your browser.">
+  <meta property="og:type" content="website">
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">◈</div>
+      <div class="logo-text">Pipeline<span>IQ</span></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" onclick="showView('dashboard')">
+        <span class="icon">⬡</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showView('pipeline')">
+        <span class="icon">⟳</span> Pipeline
+        <span class="nav-badge" id="pipelineBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showView('contacts')">
+        <span class="icon">◎</span> Contacts
+        <span class="nav-badge" id="contactsBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showView('activity')">
+        <span class="icon">◈</span> Activity
+      </div>
+      <div class="nav-item" onclick="showView('customers')">
+        <span class="icon">★</span> Customers
+        <span class="nav-badge" style="background:var(--green)" id="customersBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showView('tasks')">
+        <span class="icon">✓</span> Tasks
+        <span class="nav-badge" style="background:var(--coral)" id="tasksBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showView('forecast')">
+        <span class="icon">◎</span> Forecast
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Quick Add</div>
+      <div class="nav-item" onclick="openModal('deal')">
+        <span class="icon">＋</span> New Deal
+      </div>
+      <div class="nav-item" onclick="openModal('contact')">
+        <span class="icon">＋</span> New Contact
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar" id="userAvatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Your Name</div>
+          <div class="user-role">Account Owner</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Search contacts, deals..." id="searchInput" oninput="handleSearch(this.value)" />
+      </div>
+      <button class="btn btn-primary" onclick="openModal('deal')">＋ New Deal</button>
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode" id="themeToggleBtn">🌙</button>
+      <button class="btn btn-ghost" onclick="openModal('contact')">＋ Contact</button>
+      <input type="file" id="csvImportInput" accept=".csv" onchange="handleCSVImport(this)">
+    </div>
+
+    <div class="content" id="mainContent"></div>
+  </div>
+
+  <!-- MOBILE NAV -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-item active" onclick="showView('dashboard')" id="mnav-dashboard">
+      <span class="icon">⬡</span> Home
+    </div>
+    <div class="mobile-nav-item" onclick="showView('pipeline')" id="mnav-pipeline">
+      <span class="icon">⟳</span> Pipeline
+    </div>
+    <div class="mobile-nav-item" onclick="showView('contacts')" id="mnav-contacts">
+      <span class="icon">◎</span> Contacts
+    </div>
+    <div class="mobile-nav-item" onclick="showView('activity')" id="mnav-activity">
+      <span class="icon">◈</span> Activity
+    </div>
+  </nav>
+
+</div>
+
+<!-- ADD DEAL MODAL -->
+<div class="modal-overlay" id="dealModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="dealModalTitle">New Deal</span>
+      <button class="modal-close" onclick="closeModal('deal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Company</label>
+          <input class="form-input" id="dealCompany" placeholder="Acme Corp" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Name</label>
+          <input class="form-input" id="dealContact" placeholder="Jane Smith" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Deal Value ($)</label>
+          <input class="form-input" id="dealValue" type="number" placeholder="5000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stage</label>
+          <select class="form-select" id="dealStage" onchange="toggleLostReason()">
+            <option value="lead">Lead</option>
+            <option value="qualified">Qualified</option>
+            <option value="proposal">Proposal</option>
+            <option value="negotiation">Negotiation</option>
+            <option value="won">Won</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Lead Source</label>
+          <select class="form-select" id="dealSource">
+            <option value="">Unknown</option>
+            <option value="Inbound">Inbound / Website</option>
+            <option value="Referral">Referral</option>
+            <option value="Cold outreach">Cold Outreach</option>
+            <option value="Social">Social Media</option>
+            <option value="Event">Event / Conference</option>
+            <option value="Partner">Partner</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="dealCategory">
+            <option value="SaaS">SaaS</option>
+            <option value="Services">Services</option>
+            <option value="Product">Product</option>
+            <option value="Consulting">Consulting</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Close Date</label>
+          <input class="form-input" id="dealClose" type="date" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Lead Source</label>
+          <select class="form-select" id="dealSource">
+            <option value="">Unknown</option>
+            <option value="Inbound">Inbound / Website</option>
+            <option value="Referral">Referral</option>
+            <option value="Cold outreach">Cold Outreach</option>
+            <option value="Social">Social Media</option>
+            <option value="Event">Event / Conference</option>
+            <option value="Partner">Partner</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deal Owner</label>
+          <input class="form-input" id="dealOwner" placeholder="Your name..." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <input class="form-input" id="dealNotes" placeholder="Quick note about this deal..." />
+      </div>
+      <div class="form-group" id="lostReasonGroup" style="display:none">
+        <label class="form-label">Lost Reason</label>
+        <select class="form-select" id="dealLostReason">
+          <option value="">Select reason...</option>
+          <option value="Price">Price too high</option>
+          <option value="Competitor">Lost to competitor</option>
+          <option value="Timing">Bad timing</option>
+          <option value="No budget">No budget</option>
+          <option value="No decision">No decision made</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="dealDeleteBtn" style="display:none;margin-right:auto" onclick="confirmDeleteDeal(editingDealId);closeModal('deal')">🗑️ Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('deal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDeal()">Save Deal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CONTACT MODAL -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="contactModalTitle">New Contact</span>
+      <button class="modal-close" onclick="closeModal('contact')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" id="contactFirst" placeholder="Jane" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" id="contactLast" placeholder="Smith" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="contactEmail" type="email" placeholder="jane@company.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" id="contactPhone" placeholder="+1 555 000 0000" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Company</label>
+          <input class="form-input" id="contactCompany" placeholder="Acme Corp" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="contactStatus">
+            <option value="lead">Lead</option>
+            <option value="prospect">Prospect</option>
+            <option value="customer">Customer</option>
+          </select>
+        </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="contactDeleteBtn" style="display:none;margin-right:auto" onclick="confirmDeleteContact(editingContactId);closeModal('contact')">🗑️ Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('contact')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="taskModalTitle">New Task</span>
+      <button class="modal-close" onclick="closeModal('task')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Task</label>
+        <input class="form-input" id="taskTitle" placeholder="Follow up with client..." />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input class="form-input" id="taskDue" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="taskPriority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Linked Deal (optional)</label>
+          <input class="form-input" id="taskDeal" placeholder="Company name..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Linked Contact (optional)</label>
+          <input class="form-input" id="taskContact" placeholder="Contact name..." />
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="taskDeleteBtn" style="display:none;margin-right:auto" onclick="confirmDeleteTask(editingTaskId);closeModal('task')">🗑️ Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('task')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- INTERACTION LOG MODAL -->
+<div class="modal-overlay" id="interactionModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="interactionModalTitle">Log Interaction</span>
+      <button class="modal-close" onclick="closeModal('interaction')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <div style="display:flex;gap:8px">
+          <button class="interaction-type-btn active" id="itype-call"    onclick="setIType('call',this)">📞 Call</button>
+          <button class="interaction-type-btn"         id="itype-email"   onclick="setIType('email',this)">✉️ Email</button>
+          <button class="interaction-type-btn"         id="itype-meeting" onclick="setIType('meeting',this)">🤝 Meeting</button>
+          <button class="interaction-type-btn"         id="itype-note"    onclick="setIType('note',this)">📝 Note</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes / Outcome</label>
+        <textarea class="form-input" id="interactionNote" rows="3" placeholder="What happened? Any follow-up needed?" style="resize:vertical;min-height:70px"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="interactionDate" type="date" />
+      </div>
+      <div id="interactionHistoryWrap" style="display:none">
+        <div class="drawer-section-title" style="margin-bottom:8px">Previous Interactions</div>
+        <div id="interactionHistory"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('interaction')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInteraction()">Save Interaction</button>
+    </div>
+  </div>
+</div>
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const STAGES = [
+  { id: 'lead',        label: 'Lead',        color: '#fbbf24', prob: 10 },
+  { id: 'qualified',   label: 'Qualified',   color: '#38bdf8', prob: 30 },
+  { id: 'proposal',    label: 'Proposal',    color: '#a78bfa', prob: 60 },
+  { id: 'negotiation', label: 'Negotiation', color: '#fb923c', prob: 80 },
+  { id: 'lost',        label: 'Lost',        color: '#f87171', prob: 0 },
+  { id: 'won',         label: 'Won',         color: '#34d399', prob: 100 },
+];
+
+const CAT_COLORS = {
+  SaaS:       { bg:'rgba(56,189,248,0.12)',  text:'#38bdf8' },
+  Services:   { bg:'rgba(167,139,250,0.12)', text:'#a78bfa' },
+  Product:    { bg:'rgba(52,211,153,0.12)',  text:'#34d399' },
+  Consulting: { bg:'rgba(251,191,36,0.12)',  text:'#fbbf24' },
+  Other:      { bg:'rgba(139,154,181,0.12)', text:'#8b9ab5' },
+};
+
+const AVATAR_COLORS = ['#38bdf8','#34d399','#a78bfa','#fbbf24','#fb923c','#f87171'];
+
+let deals    = [];
+let contacts = [];
+let activity = [];
+let currentView = 'dashboard';
+let editingDealId = null;
+let tasks = [];
+let editingTaskId = null;
+let contactInteractions = {}; // contactId -> [{type, text, date}]
+let salesGoal = 100000;
+let pipelineSort = 'default';
+let pipelineFilter = 'all';
+let contactSort = 'name';
+
+// ── Seed data ──────────────────────────────────────────────
+function seedData() {
+  const seedDeals = [
+    { company:'Nexus Tech',    contact:'Alex Rivera',   value:12500, stage:'proposal',    category:'SaaS',       close:'2026-04-15', notes:'Needs custom onboarding', source:'Inbound', createdAt:Date.now()-12*86400000 },
+    { company:'Bloom Agency',  contact:'Sarah Kim',     value:4800,  stage:'qualified',   category:'Services',   close:'2026-03-28', notes:'Referred by Tom', source:'Referral', createdAt:Date.now()-8*86400000 },
+    { company:'Orbit Systems', contact:'Marcus Bell',   value:28000, stage:'negotiation', category:'Consulting', close:'2026-04-01', notes:'Final pricing discussion', source:'Referral', createdAt:Date.now()-20*86400000 },
+    { company:'Spark Studio',  contact:'Priya Nair',    value:3200,  stage:'lead',        category:'Product',    close:'2026-05-10', notes:'Inbound from website' },
+    { company:'Volta Energy',  contact:'Chris Wade',    value:45000, stage:'won',         category:'SaaS',       close:'2026-03-20', notes:'Signed 2yr contract!' },
+    { company:'Peak Solutions', contact:'Emma Grant',    value:8200,  stage:'lost',        category:'Consulting', close:'2026-02-28', notes:'Budget cut', lostReason:'No budget' },
+    { company:'Maple & Co',    contact:'Dana Brooks',   value:7600,  stage:'proposal',    category:'Services',   close:'2026-04-08', notes:'Sent proposal v2' },
+    { company:'Redshift Labs',  contact:'Jordan Lee',   value:9900,  stage:'qualified',   category:'SaaS',       close:'2026-04-22', notes:'Demo went well' },
+  ];
+  const seedContacts = [
+    { first:'Alex',   last:'Rivera',  email:'alex@nexustech.com',   phone:'+1 555 010 2030', company:'Nexus Tech',    status:'prospect' },
+    { first:'Sarah',  last:'Kim',     email:'sarah@bloomagency.co', phone:'+1 555 020 3040', company:'Bloom Agency',  status:'prospect' },
+    { first:'Marcus', last:'Bell',    email:'m.bell@orbitsys.io',   phone:'+1 555 030 4050', company:'Orbit Systems', status:'prospect' },
+    { first:'Priya',  last:'Nair',    email:'priya@sparkstudio.app',phone:'+1 555 040 5060', company:'Spark Studio',  status:'lead' },
+    { first:'Chris',  last:'Wade',    email:'cwade@voltaenergy.com',phone:'+1 555 050 6070', company:'Volta Energy',  status:'customer' },
+    { first:'Dana',   last:'Brooks',  email:'dana@mapleandco.net',  phone:'+1 555 060 7080', company:'Maple & Co',    status:'prospect' },
+    { first:'Jordan', last:'Lee',     email:'jlee@redshiftlabs.dev',phone:'+1 555 070 8090', company:'Redshift Labs', status:'prospect' },
+  ];
+  const seedActivity = [
+    { type:'won',     text:'<strong>Volta Energy</strong> deal won — $45,000 closed!',              time:'2 hours ago',   color:'#34d399' },
+    { type:'contact', text:'New contact <strong>Jordan Lee</strong> added from Redshift Labs',       time:'5 hours ago',   color:'#38bdf8' },
+    { type:'stage',   text:'<strong>Orbit Systems</strong> moved to Negotiation stage',              time:'Yesterday',     color:'#fb923c' },
+    { type:'deal',    text:'New deal added: <strong>Maple & Co</strong> — $7,600 Services proposal', time:'Yesterday',     color:'#a78bfa' },
+    { type:'stage',   text:'<strong>Nexus Tech</strong> proposal sent — value $12,500',              time:'2 days ago',    color:'#a78bfa' },
+    { type:'contact', text:'<strong>Sarah Kim</strong> from Bloom Agency added',                     time:'3 days ago',    color:'#38bdf8' },
+  ];
+
+  seedDeals.forEach(d => {
+    deals.push({ ...d, id: uid() });
+  });
+  seedContacts.forEach(c => {
+    contacts.push({ ...c, id: uid() });
+  });
+  const today = new Date(); const d = n => { const t=new Date(today); t.setDate(t.getDate()+n); return t.toISOString().split('T')[0]; };
+  tasks = [
+    { id:uid(), title:'Follow up with Nexus Tech on proposal', due:d(1),  priority:'high',   done:false, deal:'Nexus Tech',   contact:'Alex Rivera' },
+    { id:uid(), title:'Schedule demo call with Redshift Labs',  due:d(2),  priority:'medium', done:false, deal:'Redshift Labs', contact:'Jordan Lee' },
+    { id:uid(), title:'Send contract to Orbit Systems',         due:d(0),  priority:'high',   done:false, deal:'Orbit Systems', contact:'Marcus Bell' },
+    { id:uid(), title:'Update CRM notes after Bloom call',      due:d(-1), priority:'low',    done:true,  deal:'Bloom Agency',  contact:'Sarah Kim' },
+    { id:uid(), title:'Prepare Q2 pipeline review',             due:d(7),  priority:'medium', done:false, deal:'',             contact:'' },
+  ];
+  activity = seedActivity;
+  updateBadges();
+}
+
+// ═══════════════════════════════════════════════════════════
+// VIEWS
+// ═══════════════════════════════════════════════════════════
+function showView(view) {
+  currentView = view;
+  document.getElementById('pageTitle').textContent = {
+    dashboard:'Dashboard', pipeline:'Pipeline',
+    contacts:'Contacts', activity:'Activity Feed'
+  }[view];
+
+  // update nav active states
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-item').forEach(el => el.classList.remove('active'));
+  const navMap = { dashboard:0, pipeline:1, contacts:2, activity:3, customers:4, tasks:5, forecast:6 };
+  document.querySelectorAll('.nav-item')[navMap[view]]?.classList.add('active');
+  document.getElementById(`mnav-${view}`)?.classList.add('active');
+
+  const c = document.getElementById('mainContent');
+  if (view === 'dashboard')  c.innerHTML = renderDashboard();
+  if (view === 'pipeline')   c.innerHTML = renderPipeline();
+  if (view === 'contacts')   c.innerHTML = renderContacts(contacts);
+  if (view === 'activity')   c.innerHTML = renderActivity();
+  if (view === 'customers')  c.innerHTML = renderCustomers();
+  if (view === 'tasks')      c.innerHTML = renderTasks();
+  if (view === 'forecast')   c.innerHTML = renderForecast();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────
+function renderGoalBar() {
+  const wonRev = deals.filter(d=>d.stage==='won').reduce((s,d)=>s+d.value,0);
+  const pct    = salesGoal ? Math.min(100, Math.round(wonRev/salesGoal*100)) : 0;
+  const color  = pct>=100?'var(--green)':pct>=60?'var(--yellow)':'var(--coral)';
+  const ff     = "font-family:'DM Mono',monospace";
+  return `<div class="card" style="margin-bottom:24px;padding:16px 20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:1px">Revenue Goal</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px">${fmt(wonRev)} of ${fmt(salesGoal)} target</div>
+      </div>
+      <div style="text-align:right">
+        <div style="${ff};font-size:22px;font-weight:500;color:${color}">${pct}%</div>
+        <button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;margin-top:4px" onclick="setGoal()">Edit Goal</button>
+      </div>
+    </div>
+    <div style="height:8px;background:var(--surface2);border-radius:6px;overflow:hidden">
+      <div style="height:100%;width:${pct}%;background:${color};border-radius:6px;transition:width 0.6s ease"></div>
+    </div>
+  </div>`;
+}
+
+function renderDashboard() {
+  const totalPipeline = deals.filter(d=>d.stage!=='won').reduce((s,d)=>s+d.value,0);
+  const wonRevenue    = deals.filter(d=>d.stage==='won').reduce((s,d)=>s+d.value,0);
+  const weighted      = deals.reduce((s,d)=>{
+    const st = STAGES.find(s=>s.id===d.stage);
+    return s + (d.value * (st?.prob||0) / 100);
+  }, 0);
+  const openDeals   = deals.filter(d=>d.stage!=='won').length;
+  const wonDeals    = deals.filter(d=>d.stage==='won').length;
+  const convRate    = deals.length ? Math.round(wonDeals / deals.length * 100) : 0;
+
+  const stageBreakdown = STAGES.map(s => {
+    const stageDeals = deals.filter(d=>d.stage===s.id);
+    const val = stageDeals.reduce((sum,d)=>sum+d.value,0);
+    return { ...s, count: stageDeals.length, val };
+  });
+  const maxVal = Math.max(...stageBreakdown.map(s=>s.val), 1);
+
+  const recentDeals = [...deals].sort((a,b)=>b.id.localeCompare(a.id)).slice(0,5);
+
+  return `
+  <div class="stat-grid">
+    <div class="stat-card blue" onclick="showStatDetail('pipeline')">
+      <div class="stat-label">Open Pipeline</div>
+      <div class="stat-value">${fmt(totalPipeline)}</div>
+      <div class="stat-change up">↑ ${openDeals} active deals</div>
+      <div class="stat-icon">◈</div>
+      <div class="stat-hint">Click for breakdown →</div>
+    </div>
+    <div class="stat-card green" onclick="showStatDetail('won')">
+      <div class="stat-label">Won Revenue</div>
+      <div class="stat-value">${fmt(wonRevenue)}</div>
+      <div class="stat-change up">↑ ${wonDeals} deals closed</div>
+      <div class="stat-icon">✓</div>
+      <div class="stat-hint">Click for breakdown →</div>
+    </div>
+    <div class="stat-card yellow" onclick="showStatDetail('weighted')">
+      <div class="stat-label">Weighted Pipeline</div>
+      <div class="stat-value">${fmt(Math.round(weighted))}</div>
+      <div class="stat-change up">Probability-adjusted</div>
+      <div class="stat-icon">⟳</div>
+      <div class="stat-hint">Click for breakdown →</div>
+    </div>
+    <div class="stat-card coral" onclick="showStatDetail('winrate')">
+      <div class="stat-label">Win Rate</div>
+      <div class="stat-value">${convRate}%</div>
+      <div class="stat-change ${convRate>=30?'up':'down'}">${convRate>=30?'↑ On track':'↓ Below target'}</div>
+      <div class="stat-icon">◎</div>
+      <div class="stat-hint">Click for breakdown →</div>
+    </div>
+    <div class="stat-card purple" onclick="showStatDetail('contacts')">
+      <div class="stat-label">Total Contacts</div>
+      <div class="stat-value">${contacts.length}</div>
+      <div class="stat-change up">↑ ${contacts.filter(c=>c.status==='customer').length} customers</div>
+      <div class="stat-icon">⊕</div>
+      <div class="stat-hint">Click for breakdown →</div>
+    </div>
+  </div>
+  ${renderGoalBar()}
+
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">Pipeline by Stage</div>
+          <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px" onclick="showView('pipeline')">View all →</button>
+        </div>
+        ${stageBreakdown.map(s => `
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+              <div style="display:flex;align-items:center;gap:7px">
+                <div style="width:8px;height:8px;border-radius:50%;background:${s.color};flex-shrink:0"></div>
+                <span style="font-size:12px;font-weight:500">${s.label}</span>
+                <span style="font-size:11px;color:var(--dim)">${s.count} deal${s.count!==1?'s':''}</span>
+              </div>
+              <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">${fmt(s.val)}</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width:${Math.round(s.val/maxVal*100)}%;background:${s.color}"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">Recent Deals</div>
+          <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px" onclick="showView('pipeline')">Pipeline →</button>
+        </div>
+        ${recentDeals.length === 0
+          ? `<div class="empty"><div class="e-icon">◈</div><div class="e-text">No deals yet — add your first one!</div></div>`
+          : recentDeals.map(d => {
+            const st = STAGES.find(s=>s.id===d.stage);
+            const cat = CAT_COLORS[d.category]||CAT_COLORS.Other;
+            return `
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer"
+                 onclick="editDeal('${d.id}')">
+              <div style="width:36px;height:36px;border-radius:9px;background:var(--surface2);
+                          display:flex;align-items:center;justify-content:center;font-size:14px;
+                          border:1px solid var(--border2);flex-shrink:0">◈</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.company}</div>
+                <div style="font-size:11px;color:var(--muted)">${d.contact}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0">
+                <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${fmt(d.value)}</div>
+                <div style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;
+                     background:${st?.color}22;color:${st?.color};margin-top:2px">${st?.label}</div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Recent Activity</div></div>
+        <div class="activity-feed">
+          ${activity.slice(0,6).map((a,i) => `
+            <div class="activity-item">
+              <div class="activity-dot-wrap">
+                <div class="activity-dot" style="background:${a.color}"></div>
+                ${i < 5 ? '<div class="activity-line"></div>' : ''}
+              </div>
+              <div class="activity-content">
+                <div class="activity-text">${a.text}</div>
+                <div class="activity-time">${a.time}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header"><div class="section-title">Top Contacts</div></div>
+        ${contacts.filter(c=>c.status==='customer').slice(0,4).map((c,i) => `
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+            <div class="contact-avatar" style="background:${AVATAR_COLORS[i%AVATAR_COLORS.length]}">
+              ${initials(c.first, c.last)}
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:500">${c.first} ${c.last}</div>
+              <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.company}</div>
+            </div>
+            <span class="status-badge status-customer">Customer</span>
+          </div>
+        `).join('') || `<div class="empty"><div class="e-icon">◎</div><div class="e-text">No customers yet</div></div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── PIPELINE ───────────────────────────────────────────────
+function renderPipeline() {
+  const filterCat = pipelineFilter;
+  const sortBy    = pipelineSort;
+  let viewDeals = [...deals];
+  if (filterCat !== 'all') viewDeals = viewDeals.filter(d => d.category === filterCat);
+  if (sortBy === 'value-desc') viewDeals.sort((a,b)=>b.value-a.value);
+  else if (sortBy === 'value-asc') viewDeals.sort((a,b)=>a.value-b.value);
+  else if (sortBy === 'close') viewDeals.sort((a,b)=>(a.close||'9999')>(b.close||'9999')?1:-1);
+  else if (sortBy === 'age') viewDeals.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const cats = ['all',...Object.keys(CAT_COLORS)];
+  return `
+  <div class="section-header" style="flex-wrap:wrap;gap:10px">
+    <div class="section-title">${viewDeals.length} deals · ${fmt(viewDeals.reduce((s,d)=>s+d.value,0))} total</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select class="form-select" style="height:32px;font-size:12px;padding:4px 10px;width:auto" onchange="pipelineFilter=this.value;refreshAll()">
+        ${cats.map(c=>`<option value="${c}" ${pipelineFilter===c?'selected':''}>${c==='all'?'All Categories':c}</option>`).join('')}
+      </select>
+      <select class="form-select" style="height:32px;font-size:12px;padding:4px 10px;width:auto" onchange="pipelineSort=this.value;refreshAll()">
+        <option value="default" ${pipelineSort==='default'?'selected':''}>Default order</option>
+        <option value="value-desc" ${pipelineSort==='value-desc'?'selected':''}>Value: High → Low</option>
+        <option value="value-asc" ${pipelineSort==='value-asc'?'selected':''}>Value: Low → High</option>
+        <option value="close" ${pipelineSort==='close'?'selected':''}>Close date</option>
+        <option value="age" ${pipelineSort==='age'?'selected':''}>Deal age</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('deal')">＋ New Deal</button>
+    </div>
+  </div>
+  <div class="pipeline-wrap">
+    <div class="pipeline">
+      ${STAGES.map(stage => {
+        const stageDeals = viewDeals.filter(d=>d.stage===stage.id);
+        const total = stageDeals.reduce((s,d)=>s+d.value,0);
+        return `
+        <div class="stage-col">
+          <div class="stage-header">
+            <div class="stage-dot" style="background:${stage.color}"></div>
+            <div class="stage-name">${stage.label}</div>
+            <div class="stage-count">${stageDeals.length}</div>
+            <div class="stage-total">${fmt(total)}</div>
+          </div>
+          <div class="stage-body" id="stage-${stage.id}">
+            ${stageDeals.map(d => renderDealCard(d, stage)).join('')}
+            <button class="add-deal-btn" onclick="openModalWithStage('${stage.id}')">＋ Add deal</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function renderDealCard(d, stage) {
+  const cat = CAT_COLORS[d.category]||CAT_COLORS.Other;
+  return `
+  <div class="deal-card" style="position:relative">
+    <div class="card-actions">
+      <button class="card-action-btn edit-btn" onclick="event.stopPropagation();editDeal('${d.id}')" title="Edit">✏️</button>
+      <button class="card-action-btn delete-btn" onclick="event.stopPropagation();confirmDeleteDeal('${d.id}')" title="Delete">🗑️</button>
+    </div>
+    <div style="cursor:pointer" onclick="editDeal('${d.id}')">
+      <div class="deal-company">${d.company}</div>
+      <div class="deal-name">${d.contact}</div>
+      <div class="deal-tags">
+        <span class="deal-tag" style="background:${cat.bg};color:${cat.text}">${d.category}</span>
+        ${d.close ? `<span class="deal-tag" style="background:var(--surface3);color:var(--dim)">${new Date(d.close).toLocaleDateString('en',{month:'short',day:'numeric'})}</span>` : ''}
+        ${d.source ? `<span class="deal-tag" style="background:var(--surface3);color:var(--dim)">${d.source}</span>` : ''}
+      </div>
+      <div class="deal-footer">
+        <div class="deal-value">${fmt(d.value)}</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          ${d.createdAt ? `<span style="font-size:10px;color:var(--dim)">${Math.round((Date.now()-d.createdAt)/86400000)}d</span>` : ''}
+          <div class="deal-prob" style="color:${stage.color}">${stage.prob}%</div>
+          <div class="deal-avatar" style="background:${AVATAR_COLORS[d.company.charCodeAt(0)%AVATAR_COLORS.length]}">
+            ${d.contact.split(' ').map(w=>w[0]).join('').slice(0,2)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── CONTACTS ───────────────────────────────────────────────
+function renderContacts(list) {
+  let sorted = [...list];
+  if (contactSort==='name') sorted.sort((a,b)=>(a.first+a.last).localeCompare(b.first+b.last));
+  else if (contactSort==='company') sorted.sort((a,b)=>(a.company||'').localeCompare(b.company||''));
+  else if (contactSort==='status') sorted.sort((a,b)=>a.status.localeCompare(b.status));
+  return `
+  <div class="section-header" style="flex-wrap:wrap;gap:10px">
+    <div class="section-title">${list.length} contact${list.length!==1?'s':''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="tabs">
+        <div class="tab active" onclick="filterContacts('all',this)">All</div>
+        <div class="tab" onclick="filterContacts('lead',this)">Leads</div>
+        <div class="tab" onclick="filterContacts('prospect',this)">Prospects</div>
+        <div class="tab" onclick="filterContacts('customer',this)">Customers</div>
+      </div>
+      <select class="form-select" style="height:32px;font-size:12px;padding:4px 10px;width:auto" onchange="contactSort=this.value;refreshAll()">
+        <option value="name" ${contactSort==='name'?'selected':''}>Sort: Name</option>
+        <option value="company" ${contactSort==='company'?'selected':''}>Sort: Company</option>
+        <option value="status" ${contactSort==='status'?'selected':''}>Sort: Status</option>
+      </select>
+      <button class="btn btn-ghost" onclick="triggerImportCSV()" title="Import contacts from CSV">⬆ Import</button>
+      <button class="btn btn-primary" onclick="openModal('contact')">＋ Contact</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="cursor:pointer" onclick="contactSort='name';refreshAll()">Name ↕</th>
+            <th style="cursor:pointer" onclick="contactSort='company';refreshAll()">Company ↕</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th style="cursor:pointer" onclick="contactSort='status';refreshAll()">Status ↕</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="contactsBody">
+          ${renderContactRows(list)}
+        </tbody>
+      </table>
+    </div>
+    ${list.length===0 ? `<div class="empty"><div class="e-icon">◎</div><div class="e-text">No contacts yet — add your first one!</div></div>` : ''}
+  </div>`;
+}
+
+function renderContactRows(list) {
+  return list.map((c,i) => `
+    <tr>
+      <td>
+        <div class="contact-name-cell">
+          <div class="contact-avatar" style="background:${AVATAR_COLORS[i%AVATAR_COLORS.length]}">
+            ${initials(c.first, c.last)}
+          </div>
+          <div>
+            <div class="contact-name">${c.first} ${c.last}</div>
+          </div>
+        </div>
+      </td>
+      <td style="color:var(--muted);font-size:13px">${c.company||'—'}</td>
+      <td style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace">${c.email||'—'}</td>
+      <td style="font-size:12px;color:var(--dim)">${c.phone||'—'}</td>
+      <td><span class="status-badge status-${c.status}">${c.status}</span></td>
+      <td>
+        <div class="contact-row-actions">
+          <button class="row-action-btn" onclick="logInteraction('${c.id}')" title="Log call/note" style="font-size:10px">📞</button>
+          <button class="row-action-btn edit-btn" onclick="editContact('${c.id}')" title="Edit contact">✏️</button>
+          <button class="row-action-btn delete-btn" onclick="confirmDeleteContact('${c.id}')" title="Delete contact">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterContacts(status, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = status==='all' ? contacts : contacts.filter(c=>c.status===status);
+  document.getElementById('contactsBody').innerHTML = renderContactRows(filtered);
+}
+
+// ── ACTIVITY ───────────────────────────────────────────────
+function renderActivity() {
+  return `
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">Activity Timeline</div>
+      <span style="font-size:12px;color:var(--dim)">${activity.length} events</span>
+    </div>
+    <div class="activity-feed">
+      ${activity.length === 0
+        ? `<div class="empty"><div class="e-icon">◈</div><div class="e-text">No activity yet — add deals and contacts to see the timeline.</div></div>`
+        : activity.map((a,i) => `
+          <div class="activity-item">
+            <div class="activity-dot-wrap">
+              <div class="activity-dot" style="background:${a.color}"></div>
+              ${i < activity.length-1 ? '<div class="activity-line"></div>' : ''}
+            </div>
+            <div class="activity-content">
+              <div class="activity-text">${a.text}</div>
+              <div class="activity-time">${a.time}</div>
+            </div>
+          </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// CRUD
+// ═══════════════════════════════════════════════════════════
+function openModal(type) {
+  editingDealId = null;
+  if (type==='deal') {
+    document.getElementById('dealModalTitle').textContent = 'New Deal';
+    ['dealCompany','dealContact','dealValue','dealNotes'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('dealStage').value = 'lead';
+    document.getElementById('dealCategory').value = 'SaaS';
+    document.getElementById('dealClose').value = '';
+    document.getElementById('dealDeleteBtn').style.display = 'none';
+    document.getElementById('lostReasonGroup').style.display = 'none';
+    document.getElementById('dealLostReason').value = '';
+    if (document.getElementById('dealSource')) document.getElementById('dealSource').value = '';
+    if (document.getElementById('dealOwner'))  document.getElementById('dealOwner').value  = '';
+  }
+  if (type==='task') {
+    editingTaskId = null;
+    ['taskTitle','taskDeal','taskContact'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('taskDue').value = '';
+    document.getElementById('taskPriority').value = 'medium';
+    document.getElementById('taskModalTitle').textContent = 'New Task';
+    document.getElementById('taskDeleteBtn').style.display = 'none';
+  }
+  if (type==='contact') {
+    editingContactId = null;
+    ['contactFirst','contactLast','contactEmail','contactPhone','contactCompany'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('contactStatus').value='lead';
+    document.getElementById('contactModalTitle').textContent = 'New Contact';
+    document.getElementById('contactDeleteBtn').style.display = 'none';
+    if (document.getElementById('contactNotes')) document.getElementById('contactNotes').value = '';
+  }
+  document.getElementById(`${type}Modal`).classList.add('open');
+}
+
+function openModalWithStage(stageId) {
+  openModal('deal');
+  document.getElementById('dealStage').value = stageId;
+}
+
+function closeModal(type) {
+  const el = document.getElementById(`${type}Modal`);
+  if (el) el.classList.remove('open');
+  editingDealId = null;
+  editingContactId = null;
+}
+
+function editDeal(id) {
+  const d = deals.find(x=>x.id===id);
+  if (!d) return;
+  editingDealId = id;
+  document.getElementById('dealModalTitle').textContent = 'Edit Deal';
+  document.getElementById('dealCompany').value  = d.company;
+  document.getElementById('dealContact').value  = d.contact;
+  document.getElementById('dealValue').value    = d.value;
+  document.getElementById('dealStage').value    = d.stage;
+  document.getElementById('dealCategory').value = d.category;
+  document.getElementById('dealClose').value    = d.close||'';
+  document.getElementById('dealNotes').value      = d.notes||'';
+  document.getElementById('dealLostReason').value  = d.lostReason||'';
+  document.getElementById('lostReasonGroup').style.display = d.stage==='lost' ? '' : 'none';
+  if (document.getElementById('dealSource')) document.getElementById('dealSource').value = d.source||'';
+  if (document.getElementById('dealOwner'))  document.getElementById('dealOwner').value  = d.owner||'';
+  document.getElementById('dealDeleteBtn').style.display = 'flex';
+  document.getElementById('dealModal').classList.add('open');
+}
+
+function saveDeal() {
+  const company  = document.getElementById('dealCompany').value.trim();
+  const contact  = document.getElementById('dealContact').value.trim();
+  const value    = parseFloat(document.getElementById('dealValue').value)||0;
+  const stage    = document.getElementById('dealStage').value;
+  const category = document.getElementById('dealCategory').value;
+  const close    = document.getElementById('dealClose').value;
+  const notes      = document.getElementById('dealNotes').value.trim();
+  const lostReason = document.getElementById('dealLostReason').value;
+  const source = document.getElementById('dealSource') ? document.getElementById('dealSource').value : '';
+  const owner  = document.getElementById('dealOwner')  ? document.getElementById('dealOwner').value.trim()  : '';
+  if (!company) { showToast('⚠️ Company name is required'); return; }
+
+  if (editingDealId) {
+    const idx = deals.findIndex(d=>d.id===editingDealId);
+    const old = deals[idx];
+    deals[idx] = { ...old, company, contact, value, stage, category, close, notes, lostReason, source, owner };
+    if (old.stage !== stage) {
+      const st = STAGES.find(s=>s.id===stage);
+      addActivity(`<strong>${company}</strong> moved to ${st?.label||stage} stage`, st?.color||'#8b9ab5');
+    }
+    showToast('✅ Deal updated');
+  } else {
+    deals.unshift({ id:uid(), company, contact, value, stage, category, close, notes, lostReason, source, owner, createdAt:Date.now() });
+    const st = STAGES.find(s=>s.id===stage);
+    addActivity(`New deal added: <strong>${company}</strong> — ${fmt(value)} ${category}`, st?.color||'#38bdf8');
+    showToast('✅ Deal saved! +1 pipeline');
+  }
+  closeModal('deal');
+  refreshAll();
+}
+
+function addActivity(text, color) {
+  activity.unshift({ type:'event', text, time:'Just now', color });
+}
+
+// ═══════════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════════
+function handleSearch(q) {
+  q = q.toLowerCase().trim();
+  if (!q) { showView(currentView); return; }
+  const matched = contacts.filter(c =>
+    `${c.first} ${c.last} ${c.company} ${c.email}`.toLowerCase().includes(q)
+  );
+  const dealMatches = deals.filter(d =>
+    `${d.company} ${d.contact} ${d.notes}`.toLowerCase().includes(q)
+  );
+
+  const c = document.getElementById('mainContent');
+  c.innerHTML = `
+    <div class="section-header">
+      <div class="section-title">Search: "${q}" — ${matched.length+dealMatches.length} results</div>
+    </div>
+    ${dealMatches.length ? `
+      <div class="card">
+        <div class="section-title" style="margin-bottom:12px">Deals (${dealMatches.length})</div>
+        ${dealMatches.map(d => {
+          const st = STAGES.find(s=>s.id===d.stage);
+          return `<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer"
+            onclick="editDeal('${d.id}')">
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">${d.company}</div>
+            <div style="font-size:11px;color:var(--muted)">${d.contact}</div></div>
+            <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${fmt(d.value)}</div>
+            <div style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;
+              background:${st?.color}22;color:${st?.color}">${st?.label}</div>
+          </div>`;
+        }).join('')}
+      </div>` : ''}
+    ${matched.length ? `
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:16px 16px 8px;font-size:14px;font-weight:600">Contacts (${matched.length})</div>
+        <table width="100%" style="border-collapse:collapse">
+          <thead><tr>
+            <th style="padding:8px 14px;text-align:left;font-size:11px;color:var(--dim);background:var(--surface2);border-bottom:1px solid var(--border)">Name</th>
+            <th style="padding:8px 14px;text-align:left;font-size:11px;color:var(--dim);background:var(--surface2);border-bottom:1px solid var(--border)">Company</th>
+            <th style="padding:8px 14px;text-align:left;font-size:11px;color:var(--dim);background:var(--surface2);border-bottom:1px solid var(--border)">Status</th>
+          </tr></thead>
+          <tbody>${renderContactRows(matched)}</tbody>
+        </table>
+      </div>` : ''}
+    ${!matched.length && !dealMatches.length
+      ? `<div class="empty"><div class="e-icon">⌕</div><div class="e-text">No results for "${q}"</div></div>` : ''}
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function uid() { return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+function fmt(n) { return '$' + (n||0).toLocaleString(); }
+function initials(f,l) { return ((f||'')[0]||'')+''+((l||'')[0]||''); }
+
+function updateBadges() {
+  document.getElementById('pipelineBadge').textContent  = deals.filter(d=>d.stage!=='won').length;
+  document.getElementById('contactsBadge').textContent  = contacts.length;
+  document.getElementById('customersBadge').textContent = contacts.filter(c=>c.status==='customer').length;
+  const pendingTasks = tasks.filter(t=>!t.done).length;
+  const taskBadgeEl = document.getElementById('tasksBadge');
+  if (taskBadgeEl) { taskBadgeEl.textContent = pendingTasks; taskBadgeEl.style.display = pendingTasks ? '' : 'none'; }
+}
+
+function refreshAll() {
+  updateBadges();
+  showView(currentView);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el =>
+  el.addEventListener('click', e => {
+    if (e.target === el) {
+      const id = el.id.replace('Modal','');
+      closeModal(id);
+    }
+  })
+
+);
+// Stop clicks inside modals from bubbling to overlay
+document.querySelectorAll('.modal, .confirm-modal').forEach(el =>
+  el.addEventListener('click', e => e.stopPropagation())
+);
+
+// ── PWA SERVICE WORKER ─────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () =>
+    navigator.serviceWorker.register('./sw.js').catch(()=>{})
+  );
+}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  setTimeout(() => showToast('📱 Install PipelineIQ — tap the install icon in your address bar'), 3500);
+});
+window.addEventListener('appinstalled', () => showToast('✅ PipelineIQ installed!'));
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.navigator.standalone;
+if (isIOS && !isStandalone) setTimeout(() => showToast('📱 iPhone: tap Share → Add to Home Screen'), 4000);
+
+
+// ═══════════════════════════════════════════════════════════
+// EDIT & DELETE — CONTACTS
+// ═══════════════════════════════════════════════════════════
+let editingContactId = null;
+
+function editContact(id) {
+  const c = contacts.find(x=>x.id===id);
+  if (!c) return;
+  editingContactId = id;
+  document.getElementById('contactFirst').value   = c.first;
+  document.getElementById('contactLast').value    = c.last;
+  document.getElementById('contactEmail').value   = c.email||'';
+  document.getElementById('contactPhone').value   = c.phone||'';
+  document.getElementById('contactCompany').value = c.company||'';
+  document.getElementById('contactStatus').value  = c.status;
+  if (document.getElementById('contactNotes')) document.getElementById('contactNotes').value = c.notes||'';
+  document.getElementById('contactModalTitle').textContent = 'Edit Contact';
+  document.getElementById('contactDeleteBtn').style.display = 'flex';
+  document.getElementById('contactModal').classList.add('open');
+}
+
+function saveContact() {
+  const first   = document.getElementById('contactFirst').value.trim();
+  const last    = document.getElementById('contactLast').value.trim();
+  const email   = document.getElementById('contactEmail').value.trim();
+  const phone   = document.getElementById('contactPhone').value.trim();
+  const company = document.getElementById('contactCompany').value.trim();
+  const status  = document.getElementById('contactStatus').value;
+  const cnotes  = document.getElementById('contactNotes') ? document.getElementById('contactNotes').value.trim() : '';
+  if (!first) { showToast('⚠️ First name is required'); return; }
+  if (!editingContactId) {
+    const dupe = findDuplicateContact(first, last, email);
+    if (dupe) {
+      if (!confirm(`A contact named ${dupe.first} ${dupe.last} already exists. Add anyway?`)) return;
+    }
+  }
+
+  if (editingContactId) {
+    const idx = contacts.findIndex(c=>c.id===editingContactId);
+    contacts[idx] = { ...contacts[idx], first, last, email, phone, company, status, notes:cnotes };
+    addActivity(`<strong>${first} ${last}</strong> contact updated`, '#38bdf8');
+    showToast('✅ Contact updated');
+  } else {
+    contacts.unshift({ id:uid(), first, last, email, phone, company, status, notes:cnotes });
+    addActivity(`New contact <strong>${first} ${last}</strong> added${company?' from '+company:''}`, '#38bdf8');
+    showToast('✅ Contact saved!');
+  }
+  closeModal('contact');
+  refreshAll();
+}
+
+function confirmDeleteContact(id) {
+  const c = contacts.find(x=>x.id===id);
+  if (!c) return;
+  // Close any open modals first so overlay handler can't interfere
+  ['deal','contact'].forEach(t => closeModal(t));
+  document.getElementById('confirmTitle').textContent = 'Delete Contact';
+  document.getElementById('confirmBody').textContent = `Are you sure you want to delete ${c.first} ${c.last} from ${c.company||'your contacts'}? This cannot be undone.`;
+  document.getElementById('confirmOkBtn').onclick = () => {
+    document.getElementById('confirmModal').classList.remove('open');
+    deleteContact(id);
+  };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function deleteContact(id) {
+  const c = contacts.find(x=>x.id===id);
+  if (!c) return;
+  const name = c.first + ' ' + c.last;
+  contacts = contacts.filter(x=>x.id!==id);
+  // Remove any deals linked to this contact
+  const linkedDeals = deals.filter(d => d.contact === name || d.company === c.company);
+  if (linkedDeals.length) {
+    deals = deals.filter(d => d.contact !== name && d.company !== c.company);
+    addActivity(`Contact <strong>${name}</strong> and ${linkedDeals.length} linked deal${linkedDeals.length>1?'s':''} removed`, '#f87171');
+  } else {
+    addActivity(`Contact <strong>${name}</strong> deleted`, '#f87171');
+  }
+  showToast('🗑️ Contact deleted');
+  refreshAll();
+}
+
+// ═══════════════════════════════════════════════════════════
+// EDIT & DELETE — DEALS
+// ═══════════════════════════════════════════════════════════
+function confirmDeleteDeal(id) {
+  const d = deals.find(x=>x.id===id);
+  if (!d) return;
+  ['deal','contact'].forEach(t => closeModal(t));
+  document.getElementById('confirmTitle').textContent = 'Delete Deal';
+  document.getElementById('confirmBody').textContent = `Are you sure you want to delete the deal with ${d.company} (${fmt(d.value)})? This cannot be undone.`;
+  document.getElementById('confirmOkBtn').onclick = () => {
+    document.getElementById('confirmModal').classList.remove('open');
+    deleteDeal(id);
+  };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function deleteDeal(id) {
+  const d = deals.find(x=>x.id===id);
+  if (!d) return;
+  deals = deals.filter(x=>x.id!==id);
+  addActivity(`Deal <strong>${d.company}</strong> deleted`, '#f87171');
+  showToast('🗑️ Deal deleted');
+  refreshAll();
+}
+
+
+// ── CUSTOMERS ──────────────────────────────────────────────
+function renderCustomers() {
+  const customers = contacts.filter(c => c.status === 'customer');
+  const totalValue = customers.reduce((s, c) => {
+    return s + deals
+      .filter(d => d.contact === c.first + ' ' + c.last || d.company === c.company)
+      .reduce((sv, d) => sv + d.value, 0);
+  }, 0);
+
+  const header = `
+  <div class="section-header">
+    <div class="section-title">${customers.length} customer${customers.length !== 1 ? 's' : ''}</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      ${totalValue ? `<span style="font-size:12px;color:var(--green);font-family:'DM Mono',monospace">${fmt(totalValue)} total value</span>` : ''}
+      <button class="btn btn-primary" onclick="openModal('contact')">＋ Add Customer</button>
+    </div>
+  </div>`;
+
+  if (customers.length === 0) {
+    return header + `<div class="card"><div class="empty">
+      <div class="e-icon">★</div>
+      <div class="e-text">No customers yet — set a contact's status to Customer to see them here.</div>
+    </div></div>`;
+  }
+
+  const cards = customers.map((c, i) => {
+    const linked = deals.filter(d => d.contact === c.first + ' ' + c.last || d.company === c.company);
+    const val = linked.reduce((s, d) => s + d.value, 0);
+    const dealsHtml = linked.length ? `
+      <div style="width:100%;padding-top:8px;border-top:1px solid var(--border)">
+        ${linked.map(d => {
+          const st = STAGES.find(s => s.id === d.stage);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0">
+            <span style="color:var(--muted)">${d.company}</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span style="font-family:'DM Mono',monospace;color:var(--green)">${fmt(d.value)}</span>
+              <span style="font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;background:${st ? st.color + '22' : '#fff1'};color:${st ? st.color : '#fff'}">${st ? st.label : ''}</span>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>` : '';
+
+    return `
+    <div class="customer-card" style="flex-direction:column;align-items:flex-start;gap:10px" onclick="editContact('${c.id}')">
+      <div style="display:flex;align-items:center;gap:12px;width:100%">
+        <div class="contact-avatar" style="background:${AVATAR_COLORS[i % AVATAR_COLORS.length]};width:40px;height:40px;font-size:15px;flex-shrink:0">
+          ${initials(c.first, c.last)}
+        </div>
+        <div class="customer-card-info">
+          <div class="customer-card-name">${c.first} ${c.last}</div>
+          <div class="customer-card-company">${c.company || '—'}</div>
+          ${val ? `<div class="customer-card-value">${fmt(val)} in pipeline</div>` : ''}
+        </div>
+        <span class="status-badge status-customer" style="margin-left:auto;flex-shrink:0">Customer</span>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)">
+        ${c.email ? `<span style="font-family:'DM Mono',monospace">${c.email}</span>` : ''}
+        ${c.phone ? `<span>${c.phone}</span>` : ''}
+      </div>
+      ${dealsHtml}
+    </div>`;
+  }).join('');
+
+  return header + `<div class="customers-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${cards}</div>`;
+}
+
+
+// ── STAT DETAIL DRAWER ─────────────────────────────────────
+function closeStatDrawer() {
+  document.getElementById('statDrawer').classList.remove('open');
+}
+
+function showStatDetail(type) {
+  const el = document.getElementById('statDrawer');
+  const dot = document.getElementById('drawerDot');
+  const title = document.getElementById('drawerTitle');
+  const value = document.getElementById('drawerValue');
+  const body = document.getElementById('drawerBody');
+
+  const COLORS = { pipeline:'#38bdf8', won:'#34d399', weighted:'#fbbf24', winrate:'#f87171', contacts:'#a78bfa' };
+  dot.style.background = COLORS[type] || '#8b9ab5';
+
+  if (type === 'pipeline') {
+    const open = deals.filter(d => d.stage !== 'won');
+    const total = open.reduce((s,d) => s+d.value, 0);
+    title.textContent = 'Open Pipeline';
+    value.textContent = fmt(total);
+    value.style.color = '#38bdf8';
+
+    const byStage = STAGES.filter(s => s.id !== 'won').map(s => {
+      const sd = open.filter(d => d.stage === s.id);
+      return { ...s, sdeals: sd, stotal: sd.reduce((sv,d)=>sv+d.value,0) };
+    });
+
+    body.innerHTML = byStage.map(s => s.sdeals.length === 0 ? '' : `
+      <div class="drawer-section">
+        <div class="drawer-section-title" style="color:${s.color}">${s.label} — ${fmt(s.stotal)}</div>
+        ${s.sdeals.map(d => `
+          <div class="drawer-row" style="cursor:pointer" onclick="closeStatDrawer();editDeal('${d.id}')">
+            <div class="drawer-row-main">
+              <div class="drawer-row-name">${d.company}</div>
+              <div class="drawer-row-sub">${d.contact}${d.close ? ' · closes ' + new Date(d.close).toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}) : ''}</div>
+            </div>
+            <div class="drawer-row-val" style="color:${s.color}">${fmt(d.value)}</div>
+          </div>`).join('')}
+      </div>`).join('') || '<div style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center">No open deals yet</div>';
+
+  } else if (type === 'won') {
+    const won = deals.filter(d => d.stage === 'won');
+    const total = won.reduce((s,d) => s+d.value, 0);
+    title.textContent = 'Won Revenue';
+    value.textContent = fmt(total);
+    value.style.color = '#34d399';
+
+    body.innerHTML = won.length === 0
+      ? '<div style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center">No won deals yet</div>'
+      : `<div class="drawer-section">
+          <div class="drawer-section-title">Closed Deals</div>
+          ${won.map(d => `
+            <div class="drawer-row" style="cursor:pointer" onclick="closeStatDrawer();editDeal('${d.id}')">
+              <div class="drawer-row-main">
+                <div class="drawer-row-name">${d.company}</div>
+                <div class="drawer-row-sub">${d.contact}${d.close ? ' · ' + new Date(d.close).toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}) : ''}</div>
+              </div>
+              <div class="drawer-row-val" style="color:#34d399">${fmt(d.value)}</div>
+            </div>`).join('')}
+        </div>
+        <div style="padding:14px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px">
+          <span style="color:var(--muted)">Total Won</span>
+          <span style="font-family:'DM Mono',monospace;color:#34d399;font-weight:600">${fmt(total)}</span>
+        </div>`;
+
+  } else if (type === 'weighted') {
+    title.textContent = 'Weighted Pipeline';
+    const rows = deals.map(d => {
+      const st = STAGES.find(s => s.id === d.stage);
+      return { ...d, prob: st?.prob || 0, wval: Math.round(d.value * (st?.prob||0) / 100), stageLabel: st?.label, stageColor: st?.color };
+    }).sort((a,b) => b.wval - a.wval);
+    const total = rows.reduce((s,r) => s+r.wval, 0);
+    value.textContent = fmt(total);
+    value.style.color = '#fbbf24';
+
+    body.innerHTML = `
+      <div style="background:var(--surface);border-radius:var(--r);padding:14px 16px;margin-bottom:18px;font-size:12px;color:var(--muted);line-height:1.6">
+        Weighted value = Deal value × Stage probability. Higher probability stages count more toward your expected revenue.
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">All Deals by Weighted Value</div>
+        ${rows.map(d => `
+          <div class="drawer-row" style="cursor:pointer" onclick="closeStatDrawer();editDeal('${d.id}')">
+            <div style="width:8px;height:8px;border-radius:50%;background:${d.stageColor};flex-shrink:0"></div>
+            <div class="drawer-row-main">
+              <div class="drawer-row-name">${d.company}</div>
+              <div class="drawer-row-sub">${d.stageLabel} · ${d.prob}% · ${fmt(d.value)} full value</div>
+            </div>
+            <div class="drawer-row-val" style="color:#fbbf24">${fmt(d.wval)}</div>
+          </div>`).join('')}
+      </div>
+      <div style="padding:14px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px">
+        <span style="color:var(--muted)">Total Weighted</span>
+        <span style="font-family:'DM Mono',monospace;color:#fbbf24;font-weight:600">${fmt(total)}</span>
+      </div>`;
+
+  } else if (type === 'winrate') {
+    const won = deals.filter(d => d.stage === 'won').length;
+    const total = deals.length;
+    const rate = total ? Math.round(won / total * 100) : 0;
+    title.textContent = 'Win Rate';
+    value.textContent = rate + '%';
+    value.style.color = rate >= 30 ? '#34d399' : '#f87171';
+
+    const byStage = STAGES.map(s => ({ ...s, count: deals.filter(d=>d.stage===s.id).length }));
+    const barMax = Math.max(...byStage.map(s=>s.count), 1);
+
+    body.innerHTML = `
+      <div class="drawer-big-stat">
+        <div class="drawer-big-num" style="color:${rate>=30?'#34d399':'#f87171'}">${rate}%</div>
+        <div class="drawer-big-label">${won} won out of ${total} total deals</div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Deals by Stage</div>
+        ${byStage.map(s => `
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+              <div style="display:flex;align-items:center;gap:7px">
+                <div style="width:8px;height:8px;border-radius:50%;background:${s.color}"></div>
+                <span style="font-size:12px;font-weight:500">${s.label}</span>
+              </div>
+              <span style="font-family:'DM Mono',monospace;font-size:12px;color:${s.color}">${s.count} deal${s.count!==1?'s':''}</span>
+            </div>
+            <div style="height:6px;background:var(--surface2);border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${Math.round(s.count/barMax*100)}%;background:${s.color};border-radius:4px;transition:width 0.4s"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div style="background:var(--surface);border-radius:var(--r);padding:14px 16px;font-size:12px;color:var(--muted)">
+        ${rate >= 30 ? '✅ Win rate is on track. Industry benchmark is ~30%.' : '⚠️ Win rate is below the 30% benchmark. Focus on qualification to improve.'}
+      </div>`;
+
+  } else if (type === 'contacts') {
+    title.textContent = 'Total Contacts';
+    value.textContent = contacts.length;
+    value.style.color = '#a78bfa';
+
+    const byStatus = [
+      { label: 'Customers', status: 'customer', color: '#34d399' },
+      { label: 'Prospects', status: 'prospect', color: '#38bdf8' },
+      { label: 'Leads',     status: 'lead',     color: '#fbbf24' },
+    ].map(s => ({ ...s, list: contacts.filter(c => c.status === s.status) }));
+
+    body.innerHTML = byStatus.map(s => s.list.length === 0 ? '' : `
+      <div class="drawer-section">
+        <div class="drawer-section-title" style="color:${s.color}">${s.label} (${s.list.length})</div>
+        ${s.list.map((c,i) => `
+          <div class="drawer-row" style="cursor:pointer" onclick="closeStatDrawer();editContact('${c.id}')">
+            <div class="contact-avatar" style="background:${AVATAR_COLORS[i%AVATAR_COLORS.length]};width:28px;height:28px;font-size:11px;flex-shrink:0">
+              ${initials(c.first, c.last)}
+            </div>
+            <div class="drawer-row-main">
+              <div class="drawer-row-name">${c.first} ${c.last}</div>
+              <div class="drawer-row-sub">${c.company || c.email || '—'}</div>
+            </div>
+            <span class="status-badge status-${c.status}" style="flex-shrink:0">${s.label.slice(0,-1)}</span>
+          </div>`).join('')}
+      </div>`).join('') || '<div style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center">No contacts yet</div>';
+  }
+
+  el.classList.add('open');
+}
+
+// ── TASKS ──────────────────────────────────────────────────
+function renderTasks() {
+  const today = new Date().toISOString().split('T')[0];
+  const pending = tasks.filter(t => !t.done);
+  const done    = tasks.filter(t => t.done);
+  const overdue = pending.filter(t => t.due && t.due < today);
+
+  const PCOL = { high:'#f87171', medium:'#fbbf24', low:'#38bdf8' };
+
+  function taskRow(t) {
+    const isOverdue = !t.done && t.due && t.due < today;
+    const dueLabel  = t.due ? (t.due === today ? 'Today' : isOverdue ? 'Overdue · ' + new Date(t.due + 'T12:00:00').toLocaleDateString('en',{month:'short',day:'numeric'}) : new Date(t.due + 'T12:00:00').toLocaleDateString('en',{month:'short',day:'numeric'})) : '';
+    return `
+    <div class="task-item">
+      <div class="priority-dot priority-${t.priority}" style="margin-top:4px"></div>
+      <div class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</div>
+      <div class="task-main">
+        <div class="task-title ${t.done ? 'done' : ''}">${t.title}</div>
+        <div class="task-meta">
+          ${dueLabel ? `<span class="${isOverdue ? 'overdue' : ''}">📅 ${dueLabel}</span>` : ''}
+          ${t.deal    ? `<span>◈ ${t.deal}</span>` : ''}
+          ${t.contact ? `<span>◎ ${t.contact}</span>` : ''}
+          <span style="color:${PCOL[t.priority]};text-transform:capitalize">${t.priority}</span>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="row-action-btn edit-btn" onclick="editTask('${t.id}')" title="Edit">✏️</button>
+        <button class="row-action-btn delete-btn" onclick="confirmDeleteTask('${t.id}')" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }
+
+  return `
+  <div class="section-header">
+    <div class="section-title">${pending.length} pending task${pending.length!==1?'s':''}${overdue.length ? ` · <span style="color:var(--coral)">${overdue.length} overdue</span>` : ''}</div>
+    <button class="btn btn-primary" onclick="openModal('task')">＋ Add Task</button>
+  </div>
+  <div class="card">
+    ${overdue.length ? `<div style="padding:8px 12px;background:rgba(248,113,113,0.1);border-radius:8px;margin-bottom:14px;font-size:12px;color:var(--coral)">⚠️ ${overdue.length} overdue task${overdue.length>1?'s':''} need attention</div>` : ''}
+    ${pending.length === 0 ? `<div class="empty"><div class="e-icon">✓</div><div class="e-text">All caught up! No pending tasks.</div></div>` : pending.map(taskRow).join('')}
+  </div>
+  ${done.length ? `
+  <div style="margin-top:20px">
+    <div style="font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Completed (${done.length})</div>
+    <div class="card">${done.map(taskRow).join('')}</div>
+  </div>` : ''}`;
+}
+
+// ── FORECAST ──────────────────────────────────────────────
+function renderForecast() {
+  const now = new Date();
+  const months = Array.from({length:6}, (_,i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    return { label: d.toLocaleDateString('en',{month:'short',year:'numeric'}), key: d.toISOString().slice(0,7) };
+  });
+
+  const openDeals  = deals.filter(d => d.stage !== 'won' && d.stage !== 'lost');
+  const wonRevenue = deals.filter(d => d.stage === 'won').reduce((s,d)=>s+d.value,0);
+  const totalPipe  = openDeals.reduce((s,d)=>s+d.value,0);
+  const weighted   = openDeals.reduce((s,d)=>{
+    const st = STAGES.find(s=>s.id===d.stage);
+    return s + d.value * (st?.prob||0) / 100;
+  }, 0);
+
+  // Group deals closing each month
+  const byMonth = months.map(m => {
+    const mDeals = openDeals.filter(d => d.close && d.close.startsWith(m.key));
+    const wVal   = mDeals.reduce((s,d)=>{ const st=STAGES.find(s=>s.id===d.stage); return s+d.value*(st?.prob||0)/100; },0);
+    const fVal   = mDeals.reduce((s,d)=>s+d.value,0);
+    return { ...m, deals:mDeals, weighted:Math.round(wVal), full:fVal, count:mDeals.length };
+  });
+  const maxW = Math.max(...byMonth.map(m=>m.weighted), 1);
+
+  // Lost deals analysis
+  const lostDeals = deals.filter(d => d.stage === 'lost');
+  const lostByReason = {};
+  lostDeals.forEach(d => { const r = d.lostReason||'Other'; lostByReason[r]=(lostByReason[r]||0)+1; });
+
+  // Deal age (days since created - using id as proxy since it has timestamp)
+  const staleDeals = openDeals.filter(d => {
+    if (!d.close) return false;
+    const closeDate = new Date(d.close);
+    return closeDate < now;
+  });
+
+  return `
+  <div class="section-header">
+    <div class="section-title">Revenue Forecast</div>
+    <button class="btn btn-ghost export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+
+  <div class="stat-grid" style="margin-bottom:24px">
+    <div class="forecast-card">
+      <div class="stat-label">Open Pipeline</div>
+      <div class="stat-value" style="font-size:22px;margin-bottom:4px">${fmt(totalPipe)}</div>
+      <div style="font-size:11px;color:var(--muted)">${openDeals.length} active deals</div>
+    </div>
+    <div class="forecast-card">
+      <div class="stat-label">Weighted Forecast</div>
+      <div class="stat-value" style="font-size:22px;margin-bottom:4px;color:var(--yellow)">${fmt(Math.round(weighted))}</div>
+      <div style="font-size:11px;color:var(--muted)">Probability-adjusted</div>
+    </div>
+    <div class="forecast-card">
+      <div class="stat-label">Won This Period</div>
+      <div class="stat-value" style="font-size:22px;margin-bottom:4px;color:var(--green)">${fmt(wonRevenue)}</div>
+      <div style="font-size:11px;color:var(--muted)">${deals.filter(d=>d.stage==='won').length} deals closed</div>
+    </div>
+    <div class="forecast-card">
+      <div class="stat-label">Lost Revenue</div>
+      <div class="stat-value" style="font-size:22px;margin-bottom:4px;color:var(--coral)">${fmt(lostDeals.reduce((s,d)=>s+d.value,0))}</div>
+      <div style="font-size:11px;color:var(--muted)">${lostDeals.length} deals lost</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="section-header" style="margin-bottom:16px">
+          <div class="section-title">6-Month Pipeline Forecast</div>
+        </div>
+        ${byMonth.map(m => `
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <div>
+                <span style="font-size:12px;font-weight:600">${m.label}</span>
+                <span style="font-size:11px;color:var(--dim);margin-left:6px">${m.count} deal${m.count!==1?'s':''}</span>
+              </div>
+              <div style="text-align:right">
+                <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--yellow)">${fmt(m.weighted)}</span>
+                <span style="font-size:10px;color:var(--dim);margin-left:4px">weighted</span>
+              </div>
+            </div>
+            <div class="forecast-bar-wrap">
+              <div class="forecast-bar-fill" style="width:${m.weighted?Math.round(m.weighted/maxW*100):0}%;background:var(--yellow)"></div>
+            </div>
+            ${m.deals.length ? `<div style="margin-top:6px">${m.deals.map(d=>{
+              const st=STAGES.find(s=>s.id===d.stage);
+              return '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:2px 0"><span>'+d.company+'</span><span style="color:'+st?.color+'">'+st?.label+' · '+fmt(d.value)+'</span></div>';
+            }).join('')}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div>
+      ${lostDeals.length ? `
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-title" style="margin-bottom:14px">Lost Deal Analysis</div>
+        ${Object.entries(lostByReason).sort((a,b)=>b[1]-a[1]).map(([r,c]) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:13px">${r}</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="height:6px;width:${Math.round(c/lostDeals.length*80)}px;background:var(--coral);border-radius:3px;min-width:4px"></div>
+              <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--coral)">${c}</span>
+            </div>
+          </div>`).join('')}
+        <div style="margin-top:10px;font-size:11px;color:var(--muted)">
+          ${lostDeals.map(d=>`<div style="padding:3px 0">${d.company} — ${fmt(d.value)}</div>`).join('')}
+        </div>
+      </div>` : ''}
+
+      ${staleDeals.length ? `
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">⚠️ Overdue Close Dates</div>
+        ${staleDeals.map(d => {
+          const st = STAGES.find(s=>s.id===d.stage);
+          const days = Math.round((new Date()-new Date(d.close))/(1000*86400));
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="editDeal('${d.id}')">
+            <div>
+              <div style="font-size:13px;font-weight:500">${d.company}</div>
+              <div style="font-size:11px;color:var(--coral)">${days} day${days!==1?'s':''} overdue</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'DM Mono',monospace;font-size:12px">${fmt(d.value)}</div>
+              <div style="font-size:10px;color:${st?.color}">${st?.label}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>` : `<div class="card"><div class="empty"><div class="e-icon">◎</div><div class="e-text">No overdue deals — great pipeline hygiene!</div></div></div>`}
+    </div>
+  </div>`;
+}
+
+// ── TASK CRUD ──────────────────────────────────────────────
+function saveTask() {
+  const title    = document.getElementById('taskTitle').value.trim();
+  const due      = document.getElementById('taskDue').value;
+  const priority = document.getElementById('taskPriority').value;
+  const deal     = document.getElementById('taskDeal').value.trim();
+  const contact  = document.getElementById('taskContact').value.trim();
+  if (!title) { showToast('⚠️ Task title is required'); return; }
+
+  if (editingTaskId) {
+    const idx = tasks.findIndex(t=>t.id===editingTaskId);
+    tasks[idx] = { ...tasks[idx], title, due, priority, deal, contact };
+    showToast('✅ Task updated');
+  } else {
+    tasks.unshift({ id:uid(), title, due, priority, deal, contact, done:false });
+    addActivity(`New task: <strong>${title}</strong>`, '#a78bfa');
+    showToast('✅ Task added');
+  }
+  closeModal('task');
+  refreshAll();
+}
+
+function editTask(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  editingTaskId = id;
+  document.getElementById('taskTitle').value    = t.title;
+  document.getElementById('taskDue').value      = t.due||'';
+  document.getElementById('taskPriority').value = t.priority;
+  document.getElementById('taskDeal').value     = t.deal||'';
+  document.getElementById('taskContact').value  = t.contact||'';
+  document.getElementById('taskModalTitle').textContent = 'Edit Task';
+  document.getElementById('taskDeleteBtn').style.display = 'flex';
+  document.getElementById('taskModal').classList.add('open');
+}
+
+
+function toggleLostReason() {
+  const stage = document.getElementById('dealStage').value;
+  document.getElementById('lostReasonGroup').style.display = stage === 'lost' ? '' : 'none';
+}
+function toggleTask(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  t.done = !t.done;
+  if (t.done) addActivity(`Task completed: <strong>${t.title}</strong>`, '#34d399');
+  refreshAll();
+}
+
+function confirmDeleteTask(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  document.getElementById('confirmTitle').textContent = 'Delete Task';
+  document.getElementById('confirmBody').textContent  = `Delete "${t.title}"?`;
+  document.getElementById('confirmOkBtn').onclick = () => {
+    tasks = tasks.filter(x=>x.id!==id);
+    document.getElementById('confirmModal').classList.remove('open');
+    showToast('🗑️ Task deleted');
+    refreshAll();
+  };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+// ── EXPORT CSV ─────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Company','Contact','Value','Stage','Category','Close Date','Notes','Lost Reason']];
+  deals.forEach(d => rows.push([d.company,d.contact,d.value,d.stage,d.category,d.close||'',d.notes||'',d.lostReason||'']));
+  const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'pipelineiq-deals.csv';
+  a.click();
+  showToast('⬇️ Exported deals to CSV');
+}
+
+// ── INTERACTION LOG ────────────────────────────────────────
+let currentInteractionContactId = null;
+let currentInteractionType = 'call';
+
+function setIType(type, btn) {
+  currentInteractionType = type;
+  document.querySelectorAll('.interaction-type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function logInteraction(contactId) {
+  currentInteractionContactId = contactId;
+  const c = contacts.find(x => x.id === contactId);
+  if (!c) return;
+  document.getElementById('interactionModalTitle').textContent = `Log Interaction — ${c.first} ${c.last}`;
+  document.getElementById('interactionNote').value = '';
+  document.getElementById('interactionDate').value = new Date().toISOString().split('T')[0];
+  // Reset type buttons
+  document.querySelectorAll('.interaction-type-btn').forEach(b => b.classList.remove('active'));
+  const callBtn = document.getElementById('itype-call');
+  if (callBtn) callBtn.classList.add('active');
+  currentInteractionType = 'call';
+  // Show history
+  const history = contactInteractions[contactId] || [];
+  const wrap = document.getElementById('interactionHistoryWrap');
+  const histEl = document.getElementById('interactionHistory');
+  if (history.length && wrap && histEl) {
+    const icons = { call:'📞', email:'✉️', meeting:'🤝', note:'📝' };
+    histEl.innerHTML = history.slice(0,5).map(h => `
+      <div class="interaction-log-item">
+        <span class="interaction-icon">${icons[h.type]||'📝'}</span>
+        <div>
+          <div style="font-weight:500;color:var(--text)">${h.note||'—'}</div>
+          <div style="color:var(--dim);margin-top:2px">${h.date||''}</div>
+        </div>
+      </div>`).join('');
+    wrap.style.display = '';
+  } else if (wrap) {
+    wrap.style.display = 'none';
+  }
+  document.getElementById('interactionModal').classList.add('open');
+}
+
+function saveInteraction() {
+  const note = document.getElementById('interactionNote').value.trim();
+  const date = document.getElementById('interactionDate').value;
+  if (!note) { showToast('⚠️ Add a note or outcome'); return; }
+  if (!contactInteractions[currentInteractionContactId]) contactInteractions[currentInteractionContactId] = [];
+  const icons = { call:'📞', email:'✉️', meeting:'🤝', note:'📝' };
+  contactInteractions[currentInteractionContactId].unshift({ type: currentInteractionType, note, date });
+  const c = contacts.find(x => x.id === currentInteractionContactId);
+  if (c) addActivity(`${icons[currentInteractionType]} ${currentInteractionType} with <strong>${c.first} ${c.last}</strong>: ${note.slice(0,60)}`, '#38bdf8');
+  closeModal('interaction');
+  showToast('✅ Interaction logged');
+  refreshAll();
+}
+
+// ── IMPORT CSV ─────────────────────────────────────────────
+function triggerImportCSV() {
+  document.getElementById('csvImportInput').click();
+}
+
+function handleCSVImport(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').filter(l => l.trim());
+    if (lines.length < 2) { showToast('⚠️ CSV appears empty'); return; }
+    const headers = lines[0].split(',').map(h => h.replace(/"/g,'').trim().toLowerCase());
+    let imported = 0, dupes = 0;
+    lines.slice(1).forEach(line => {
+      const vals = line.match(/(".*?"|[^,]+)(?=\s*,|\s*$)/g) || [];
+      const clean = vals.map(v => v.replace(/^"|"$/g,'').trim());
+      const get = (...keys) => { for (const k of keys) { const i = headers.indexOf(k); if (i>=0 && clean[i]) return clean[i]; } return ''; };
+      const email = get('email','e-mail');
+      const first = get('first','first name','firstname') || get('name','full name').split(' ')[0] || '';
+      const last  = get('last','last name','lastname')  || get('name','full name').split(' ').slice(1).join(' ') || '';
+      if (!first) return;
+      // Duplicate detection by email or name
+      const isDupe = contacts.some(c => (email && c.email === email) || (c.first===first && c.last===last));
+      if (isDupe) { dupes++; return; }
+      contacts.push({ id:uid(), first, last, email, phone:get('phone','tel'), company:get('company','org','organisation','organization'), status:'lead', notes:'' });
+      imported++;
+    });
+    input.value = '';
+    addActivity(`Imported <strong>${imported}</strong> contacts from CSV${dupes?' ('+dupes+' duplicates skipped)':''}`, '#38bdf8');
+    showToast(`✅ Imported ${imported} contacts${dupes ? `, ${dupes} dupes skipped` : ''}`);
+    refreshAll();
+  };
+  reader.readAsText(file);
+}
+
+// ── GOAL / QUOTA ───────────────────────────────────────────
+function setGoal() {
+  const input = prompt('Set your revenue goal ($):', salesGoal);
+  if (input === null) return;
+  const val = parseFloat(input.replace(/[^0-9.]/g, ''));
+  if (!isNaN(val) && val > 0) {
+    salesGoal = val;
+    showToast('✅ Goal updated to ' + fmt(val));
+    refreshAll();
+  } else {
+    showToast('⚠️ Enter a valid number');
+  }
+}
+
+// ── DARK / LIGHT MODE ─────────────────────────────────────
+function toggleTheme() {
+  if (!document.body) return;
+  const isLight = document.body.classList.toggle('light-mode');
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = isLight ? '☀️' : '🌙';
+  showToast(isLight ? '☀️ Light mode' : '🌙 Dark mode');
+}
+
+// ── SAVDEAL: add source + owner + createdAt ────────────────
+// (patches applied inline in saveDeal — see updated saveDeal below)
+
+// ── DUPLICATE DETECTION ────────────────────────────────────
+function findDuplicateContact(first, last, email) {
+  return contacts.find(c =>
+    (email && c.email && c.email.toLowerCase() === email.toLowerCase()) ||
+    (c.first.toLowerCase() === first.toLowerCase() && c.last.toLowerCase() === last.toLowerCase())
+  );
+}
+
+// ── INIT ──────────────────────────────────────────────────
+seedData();
+showView('dashboard');
+</script>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="confirm-modal">
+    <div class="confirm-title" id="confirmTitle">Confirm Delete</div>
+    <div class="confirm-body" id="confirmBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('confirmModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- STAT DETAIL DRAWER -->
+<div class="stat-drawer-overlay" id="statDrawer" onclick="closeStatDrawer()">
+  <div class="stat-drawer" onclick="event.stopPropagation()">
+    <div class="stat-drawer-header">
+      <div class="stat-drawer-dot" id="drawerDot"></div>
+      <div class="stat-drawer-title" id="drawerTitle"></div>
+      <div class="stat-drawer-value" id="drawerValue"></div>
+      <button class="stat-drawer-close" onclick="closeStatDrawer()">×</button>
+    </div>
+    <div class="stat-drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+</body>
+</html>
